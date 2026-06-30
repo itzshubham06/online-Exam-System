@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examhall &mdash; Practice Examination System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="chalk-noise"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">EX</span>
+    <div class="brand-text">
+      <span class="brand-name">Examhall</span>
+      <span class="brand-sub">Practice &amp; Performance Lab</span>
+    </div>
+  </div>
+  <nav class="topnav" id="topnav">
+    <button class="nav-btn active" data-view="home">New Test</button>
+    <button class="nav-btn" data-view="history">Result History</button>
+    <button class="nav-btn" data-view="leaderboard">Leaderboard</button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- HOME / SETUP -->
+  <section class="view active" id="view-home">
+    <div class="setup-wrap">
+      <div class="setup-intro">
+        <p class="eyebrow">Roll number 0001 &middot; Section A</p>
+        <h1>Sit the paper.<br>See exactly where you stand.</h1>
+        <p class="lede">Pick a subject and a difficulty, and the clock starts the moment you do. Every paper is scored, reviewed question‑by‑question, and logged to your history &mdash; right here in this browser.</p>
+      </div>
+
+      <form class="setup-card" id="setup-form">
+        <label class="field">
+          <span>Your name (for the leaderboard)</span>
+          <input type="text" id="player-name" placeholder="e.g. A. Sharma" maxlength="24" required>
+        </label>
+
+        <div class="field">
+          <span>Subject</span>
+          <div class="chip-row" id="category-chips"></div>
+        </div>
+
+        <div class="field">
+          <span>Difficulty</span>
+          <div class="chip-row" id="difficulty-chips">
+            <button type="button" class="chip" data-value="easy">Easy</button>
+            <button type="button" class="chip" data-value="medium">Medium</button>
+            <button type="button" class="chip" data-value="hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Number of questions</span>
+          <div class="chip-row" id="count-chips">
+            <button type="button" class="chip" data-value="5">5</button>
+            <button type="button" class="chip" data-value="10">10</button>
+            <button type="button" class="chip" data-value="15">15</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Seconds per question</span>
+          <div class="chip-row" id="time-chips">
+            <button type="button" class="chip" data-value="15">15s</button>
+            <button type="button" class="chip" data-value="30">30s</button>
+            <button type="button" class="chip" data-value="45">45s</button>
+          </div>
+        </div>
+
+        <p class="form-error" id="setup-error"></p>
+        <button type="submit" class="btn-primary" id="start-btn">Begin examination &rarr;</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="view-quiz">
+    <div class="quiz-wrap">
+      <aside class="answer-sheet" aria-label="Answer sheet progress">
+        <h3>Answer sheet</h3>
+        <div class="bubbles" id="bubbles"></div>
+        <div class="sheet-key">
+          <span><i class="dot dot-current"></i>Current</span>
+          <span><i class="dot dot-done"></i>Answered</span>
+          <span><i class="dot dot-skip"></i>Skipped</span>
+        </div>
+        <button class="btn-ghost" id="submit-early">Submit paper now</button>
+      </aside>
+
+      <div class="quiz-main">
+        <div class="quiz-meta">
+          <div class="meta-left">
+            <span class="meta-tag" id="quiz-category-tag">Subject</span>
+            <span class="meta-tag" id="quiz-difficulty-tag">Difficulty</span>
+          </div>
+          <div class="timer" id="timer">
+            <svg viewBox="0 0 36 36" class="timer-ring">
+              <circle class="timer-bg" cx="18" cy="18" r="16"></circle>
+              <circle class="timer-fg" id="timer-ring-fg" cx="18" cy="18" r="16"></circle>
+            </svg>
+            <span class="timer-num" id="timer-num">30</span>
+          </div>
+        </div>
+
+        <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="q-counter" id="q-counter">Question 1 of 10</p>
+
+        <h2 class="q-text" id="q-text">Question text appears here</h2>
+
+        <div class="options" id="options"></div>
+
+        <div class="quiz-actions">
+          <button class="btn-ghost" id="skip-btn">Skip question</button>
+          <button class="btn-primary" id="next-btn" disabled>Next question &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="view" id="view-results">
+    <div class="results-wrap">
+      <div class="score-banner">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle class="score-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="score-fg" id="score-ring-fg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="score-center">
+            <span class="score-pct" id="score-pct">0%</span>
+            <span class="score-label">Score</span>
+          </div>
+        </div>
+        <div class="score-stats">
+          <h2 id="result-headline">Paper submitted.</h2>
+          <div class="stat-grid">
+            <div class="stat"><span class="stat-num" id="stat-correct">0</span><span class="stat-label">Correct</span></div>
+            <div class="stat"><span class="stat-num" id="stat-wrong">0</span><span class="stat-label">Incorrect</span></div>
+            <div class="stat"><span class="stat-num" id="stat-skipped">0</span><span class="stat-label">Skipped</span></div>
+            <div class="stat"><span class="stat-num" id="stat-time">0s</span><span class="stat-label">Avg. time / Q</span></div>
+          </div>
+          <div class="result-actions">
+            <button class="btn-primary" id="retake-btn">Take another paper</button>
+            <button class="btn-ghost" id="view-history-btn">See history &amp; trends</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Answer review</h3>
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY / ANALYTICS -->
+  <section class="view" id="view-history">
+    <div class="history-wrap">
+      <h2>Your performance over time</h2>
+      <p class="lede small">Every paper you submit on this device is recorded here so you can track real improvement, subject by subject.</p>
+
+      <div class="analytics-grid">
+        <div class="card">
+          <h4>Score trend</h4>
+          <canvas id="chart-trend" width="520" height="220"></canvas>
+          <p class="empty-note" id="trend-empty">No papers yet &mdash; take your first test to start the trend line.</p>
+        </div>
+        <div class="card">
+          <h4>Accuracy by subject</h4>
+          <canvas id="chart-subject" width="520" height="220"></canvas>
+          <p class="empty-note" id="subject-empty">Subject breakdown will appear after your first attempt.</p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Attempt log</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr><th>Date</th><th>Subject</th><th>Difficulty</th><th>Score</th><th>Correct</th><th>Time taken</th><th></th></tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        <p class="empty-note" id="history-empty">No attempts recorded yet. Results are stored only in this browser.</p>
+      </div>
+      <button class="btn-ghost danger" id="clear-history-btn">Clear all history</button>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="view" id="view-leaderboard">
+    <div class="leaderboard-wrap">
+      <h2>Class leaderboard</h2>
+      <p class="lede small">A simulated class rank, blending your best papers with a set of practice peers. Higher score and faster time both count.</p>
+      <div class="lb-filter chip-row" id="lb-filter">
+        <button class="chip active" data-value="all">All subjects</button>
+      </div>
+      <ol class="leaderboard-list" id="leaderboard-list"></ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Examhall &middot; results are stored locally in your browser, on this device only.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
